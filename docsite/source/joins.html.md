@@ -72,6 +72,29 @@ class Users < ROM::Relation[:sql]
 end
 ```
 
+## Loading an association with `wrap` or `combine`
+
+Suppose `tasks` declares `belongs_to :user`. The task called "Review" belongs
+to Jo, and "Write" has no user.
+
+Use `wrap` when the result should contain only tasks with a matching user.
+It loads both relations in one query with an inner join.
+
+``` ruby
+tasks.wrap(:user).to_a
+# => [{ id: 1, user_id: 1, title: "Review", user: { id: 1, name: "Jo" } }]
+```
+
+Use `combine` when you also need the unassigned tasks. In this example it
+loads the tasks first, fetches their users in a second query, and matches
+the results in memory.
+
+``` ruby
+tasks.combine(:user).to_a
+# => [{ id: 1, user_id: 1, title: "Review", user: { id: 1, name: "Jo" } },
+#     { id: 2, user_id: nil, title: "Write", user: nil }]
+```
+
 ## Learn more
 
 Check out API docs:
